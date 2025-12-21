@@ -43,7 +43,7 @@ class FavoritesPage extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.all(16),
               child: GridView.builder(
-                itemCount: state.favoritePets.length,
+                itemCount: state!.favoritePets.length,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: 12,

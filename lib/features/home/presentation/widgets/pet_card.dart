@@ -93,34 +93,99 @@ class PetCard extends StatelessWidget {
                 ],
               ),
             ),
-            
-   BlocBuilder<FavoritesCubit, FavoritesState>(
+       // استبدل الجزء الخاص بالمفضلة بهذا الكود البسيط:
+
+BlocBuilder<FavoritesCubit, FavoritesState>(
   builder: (context, state) {
-    if (state is FavoritesLoaded) {
-      final isFavorite = state.favoritePets.any((p) => p.id == pet.id);
-      
-      return GestureDetector(
-        onTap: () {
-          context.read<FavoritesCubit>().toggleFavorite(pet);
-        },
-        child: Icon(
-          isFavorite ? Icons.favorite : Icons.favorite_border,
-          color: isFavorite ? Colors.red : AppColors.subtextColor,
+    // 1. نتحقق من حالة التحميل
+    if (state is FavoritesInitial) {
+      return const SizedBox(
+        width: 24,
+        height: 24,
+        child: Center(
+          child: SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.subtextColor,
+            ),
+          ),
         ),
       );
     }
     
-    return GestureDetector(
-      onTap: () {
+    // 2. نتحقق من حالة الخطأ
+    if (state is FavoritesError) {
+      return IconButton(
+        onPressed: () {
+          // المحاولة مرة أخرى
+          context.read<FavoritesCubit>().toggleFavorite(pet);
+        },
+        icon: const Icon(
+          Icons.error_outline,
+          color: Colors.orange,
+          size: 24,
+        ),
+      );
+    }
+    
+    // 3. نتحقق من حالة البيانات المحملة
+    if (state is FavoritesLoaded) {
+      final isCurrentlyFavorite = state.favoritePets.any((p) => p.id == pet.id);
+      
+      return IconButton(
+        onPressed: () {
+          context.read<FavoritesCubit>().toggleFavorite(pet);
+        },
+        icon: Icon(
+          isCurrentlyFavorite ? Icons.favorite : Icons.favorite_border,
+          color: isCurrentlyFavorite ? Colors.red : AppColors.subtextColor,
+          size: 28,
+        ),
+      );
+    }
+    
+    // 4. الحالة الافتراضية
+    return IconButton(
+      onPressed: () {
         context.read<FavoritesCubit>().toggleFavorite(pet);
       },
-      child: Icon(
+      icon: Icon(
         Icons.favorite_border,
         color: AppColors.subtextColor,
+        size: 28,
       ),
     );
   },
-)
+)     
+//    BlocBuilder<FavoritesCubit, FavoritesState>(
+//   builder: (context, state) {
+//     if (state is FavoritesLoaded) {
+//       final isFavorite = state.favoritePets.any((p) => p.id == pet.id);
+      
+//       return GestureDetector(
+//         onTap: () {
+//           context.read<FavoritesCubit>().toggleFavorite(pet);
+//         },
+//         child: Icon(
+//           isFavorite ? Icons.favorite : Icons.favorite_border,
+//           color: isFavorite ? Colors.red : AppColors.subtextColor,
+//         ),
+//       );
+//     }
+    
+//     return GestureDetector(
+//       onTap: () {
+//         context.read<FavoritesCubit>().toggleFavorite(pet);
+//       },
+//       child: Icon(
+//         Icons.favorite_border,
+//         color: AppColors.subtextColor,
+//       ),
+//     );
+//   },
+// )
           ],
         ),
       ),
