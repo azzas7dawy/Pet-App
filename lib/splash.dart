@@ -30,12 +30,12 @@ class _SplashScreenState extends State<SplashScreen> {
 					child: Image.asset(
 						'lib/assets/images/heart.png',
 						fit: BoxFit.contain,
-				
-						errorBuilder: (context, error, stackTrace) => Icon(
-							Icons.pets,
-							size: 120,
-							color: Theme.of(context).colorScheme.primary,
-						),
+        
+						// errorBuilder: (context, error, stackTrace) => Icon(
+						// 	Icons.pets,
+						// 	size: 120,
+						// 	color: Theme.of(context).colorScheme.primary,
+						// ),
 					),
 				),
 			),

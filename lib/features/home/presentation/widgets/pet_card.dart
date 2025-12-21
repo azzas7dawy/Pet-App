@@ -1,17 +1,30 @@
+import 'package:animal_app/config/router/app_router.dart';
 import 'package:animal_app/core/app_color.dart';
 import 'package:animal_app/core/theme.dart';
 import 'package:animal_app/features/home/data/models/pet_model.dart';
+import 'package:animal_app/features/home/presentation/cubits/favorites_cubit/favorites_cubit.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class PetCard extends StatelessWidget {
   final Pet pet;
-  bool isFavorite = false;
-    final int index = 0; // Example index, replace with actual index if needed
-   PetCard({super.key, required this.pet});
+  final bool isFavorite;
+  final int index;
+
+  const PetCard({
+    super.key,
+    required this.pet,
+    this.isFavorite = false,
+    this.index = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final String? imageUrl = pet.referenceImageId != null
+        ? 'https://cdn2.thecatapi.com/images/${pet.referenceImageId}.jpg'
+        : null;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(12),
@@ -26,41 +39,90 @@ class PetCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(15),
-            child: Image.network(
-              pet.cfaUrl ?? 'https://via.placeholder.com/100',
-              height: 100,
-              width: 100,
-              fit: BoxFit.cover,
+      child: GestureDetector(
+        onTap: () {
+          Navigator.pushNamed(context, AppRouter.detailsRoute, arguments: pet);
+        },
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: imageUrl != null
+                  ? CachedNetworkImage(
+                      imageUrl: imageUrl,
+                      height: 150,
+                      width: 150,
+                      fit: BoxFit.cover,
+                      errorWidget: (context, url, error) {
+                        print("❌ Image load error: $error");
+                        print("🔗 Tried: $imageUrl");
+                        return Container(
+                          height: 150,
+                          width: 150,
+                          color: Colors.grey[300],
+                          child: const Icon(Icons.broken_image, size: 48),
+                        );
+                      },
+                    )
+                  : Container(
+                      height: 150,
+                      width: 150,
+                      color: Colors.grey[300],
+                      child: const Icon(Icons.image_not_supported, size: 48),
+                    ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(pet.name, style: AppTheme().bodyText .copyWith(fontSize: 18)),
-                Text(pet.id, style: AppTheme().subTitle),
-                const SizedBox(height: 8),
-                Text(
-                  '\$${pet.dogFriendly}',
-                  style: const TextStyle(
-                    color: AppColors.subtextColor,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    pet.name,
+                    style: AppTheme().bodyText.copyWith(fontSize: 18),
                   ),
-                ),
-              ],
+                  Text(pet.origin.toString(), style: AppTheme().subTitle),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Life span: ${pet.lifeSpan} years',
+                    style: const TextStyle(
+                      color: AppColors.subtextColor,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Icon(
-          pet.bidability != null ? Icons.favorite : Icons.favorite_border,
-            color: pet.bidability != null ? Colors.red : AppColors.subtextColor,
-          ),
-        ],
+            
+   BlocBuilder<FavoritesCubit, FavoritesState>(
+  builder: (context, state) {
+    if (state is FavoritesLoaded) {
+      final isFavorite = state.favoritePets.any((p) => p.id == pet.id);
+      
+      return GestureDetector(
+        onTap: () {
+          context.read<FavoritesCubit>().toggleFavorite(pet);
+        },
+        child: Icon(
+          isFavorite ? Icons.favorite : Icons.favorite_border,
+          color: isFavorite ? Colors.red : AppColors.subtextColor,
+        ),
+      );
+    }
+    
+    return GestureDetector(
+      onTap: () {
+        context.read<FavoritesCubit>().toggleFavorite(pet);
+      },
+      child: Icon(
+        Icons.favorite_border,
+        color: AppColors.subtextColor,
+      ),
+    );
+  },
+)
+          ],
+        ),
       ),
     );
   }

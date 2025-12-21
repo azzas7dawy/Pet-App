@@ -23,7 +23,7 @@ class CategoryChip extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          color: isSelected ? Colors.white : AppColors.subtextColor,
+          color: isSelected ? Colors.white : Colors.black,
           fontWeight: FontWeight.bold,
         ),
       ),

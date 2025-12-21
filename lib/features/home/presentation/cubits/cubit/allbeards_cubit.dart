@@ -1,3 +1,4 @@
+import 'package:animal_app/features/home/data/datasources/local_data/hive_pet_service.dart';
 import 'package:animal_app/features/home/data/datasources/pet_service.dart';
 import 'package:animal_app/features/home/data/datasources/repos/home_repo.dart';
 import 'package:animal_app/features/home/data/models/pet_model.dart';
@@ -13,9 +14,16 @@ class AllbeardsCubit extends Cubit<AllbeardsState> {
   Future<void> getAllBeards() async {
     emit(AllbeardsLoading());
     try{
-      final petService = PetService(Dio());
-      final pets = await petService.getPets();
-      emit(AllbeardsSuccess(pets as List<Pet>));
+      final cachedPets = await HivePetService.getCachedPets();
+if (cachedPets.isNotEmpty) {
+  emit(AllbeardsSuccess(cachedPets)..isCashed = true);
+  return;
+}
+
+final petService = PetService(Dio());
+final pets = await petService.getPets();
+await HivePetService.cachePets(pets);
+emit(AllbeardsSuccess(pets));
     }catch(e)
     {
       emit(AllbeardsFailure(e.toString()));

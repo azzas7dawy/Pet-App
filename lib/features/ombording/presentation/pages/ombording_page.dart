@@ -16,7 +16,9 @@ class OnboardingScreen extends StatelessWidget {
           children: [
             Expanded(
               flex: 2,
-              child: Image.asset('lib/assets/images/ombordingimage.png'), // Add this image
+              child: Image.asset('lib/assets/images/ombordingimage.png'
+              
+              ), // Add this image
             ),
             Expanded(
               flex: 1,
